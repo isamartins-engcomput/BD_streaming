@@ -30,10 +30,11 @@ O objetivo é permitir consultas de negócio como:
 
 | Arquivo | Descrição |
 |---|---|
+| `README.md` | Documentação do projeto |
 | `projeto_streaming.sql` | Script único com DDL, DML e as 5 consultas finais |
 | `projeto_streaming.dbm` | Modelo do pgModeler com 14 tabelas, chaves e relacionamentos |
-| `modeloRelacional.png` | Versão do diagrama com fundo preto, para slides/vídeo |
-| `modeloRelacional.html` | Versão do diagrama interativo, para slides/vídeo |
+| `modeloRelacional.png` | Diagrama relacional em alta resolução, com fundo preto |
+| `modeloRelacional.html` | Versão do diagrama em HTML, para visualização no navegador |
 
 ---
 
@@ -102,7 +103,7 @@ As tabelas associativas usam chave primária composta, o que impede pares/tripla
 Requisitos atendidos:
 
 - 1 tabela com 10.000+ registros: `historico_reproducao`;
-- 3 outras tabelas com 1.000+ registros: `usuario`, `perfil`, `pagamento` e `conteudo`;
+- 4 outras tabelas com 1.000+ registros: `usuario`, `perfil`, `pagamento` e `conteudo`;
 - todas as tabelas com pelo menos 10 registros.
 
 ---
@@ -150,15 +151,13 @@ Todas usam alias de tabelas e colunas, pelo menos quatro tabelas com `JOIN` e `O
 
 ## 7. Validação
 
-As 5 consultas retornaram linhas:
+O script foi executado com:
 
-| Consulta | Linhas |
-|---|---:|
-| 1 | 15 |
-| 2 | 25 |
-| 3 | 262 |
-| 4 | 15 |
-| 5 | 10 |
+```bash
+psql -v ON_ERROR_STOP=1 -f projeto_streaming.sql
+```
+
+Resultado: **exit code 0, sem erros**, em PostgreSQL 16.16.
 
 Também foram verificados:
 
@@ -198,3 +197,7 @@ O modelo foi gerado por engenharia reversa a partir do PostgreSQL 16 e validado 
 - **Dados sintéticos:** servem para demonstrar o modelo e as consultas, não representam uma base real.
 
 ---
+
+## 10. Vídeo de apresentação
+
+[Assistir à apresentação](COLE_O_LINK_AQUI)
