@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.2.3" use-changelog="false" max-obj-count="16"
+	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
+	 last-position="0,0" last-zoom="1"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<database name="streaming_db" encoding="UTF8" lc-collate="en_US.utf8" lc-ctype="en_US.utf8" is-template="false" allow-conns="true">
+	<role name="postgres"/>
+	<tablespace name="pg_default"/>
+</database>
+
+<schema name="public" layers="0" rect-visible="true" fill-color="#e1e1e1" name-color="#000000" sql-disabled="false">
+</schema>
+
+<sequence name="plano_id_plano_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="plano" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="50" y="50"/>
+	<column name="id_plano" not-null="true" sequence="public.plano_id_plano_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nome" not-null="true">
+		<type name="character varying" length="60"/>
+	</column>
+	<column name="valor_mensal" not-null="true">
+		<type name="numeric" length="8" precision="2"/>
+	</column>
+	<column name="qualidade_maxima" not-null="true">
+		<type name="character varying" length="10"/>
+	</column>
+	<column name="limite_telas" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<constraint name="plano_valor_mensal_check" type="ck-constr" table="public.plano">
+			<expression> <![CDATA[(valor_mensal > (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="plano_qualidade_maxima_check" type="ck-constr" table="public.plano">
+			<expression> <![CDATA[((qualidade_maxima)::text = ANY ((ARRAY['720p'::character varying, '1080p'::character varying, '4K'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="plano_limite_telas_check" type="ck-constr" table="public.plano">
+			<expression> <![CDATA[(limite_telas > 0)]]> </expression>
+	</constraint>
+	<constraint name="plano_pkey" type="pk-constr" table="public.plano">
+		<columns names="id_plano" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="plano_nome_key" type="uq-constr" table="public.plano">
+		<columns names="nome" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="usuario_id_usuario_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="usuario" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="50" y="380"/>
+	<column name="id_usuario" not-null="true" sequence="public.usuario_id_usuario_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_plano" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nome" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<column name="email" not-null="true">
+		<type name="character varying" length="120"/>
+	</column>
+	<column name="data_cadastro" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="pais" not-null="true">
+		<type name="character varying" length="50"/>
+	</column>
+	<constraint name="usuario_pkey" type="pk-constr" table="public.usuario">
+		<columns names="id_usuario" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="usuario_email_key" type="uq-constr" table="public.usuario">
+		<columns names="email" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="perfil_id_perfil_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="perfil" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="500" y="380"/>
+	<column name="id_perfil" not-null="true" sequence="public.perfil_id_perfil_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_usuario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nome_perfil" not-null="true">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="infantil" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="classificacao_maxima" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<constraint name="perfil_classificacao_maxima_check" type="ck-constr" table="public.perfil">
+			<expression> <![CDATA[(classificacao_maxima = ANY (ARRAY[0, 10, 12, 14, 16, 18]))]]> </expression>
+	</constraint>
+	<constraint name="perfil_pkey" type="pk-constr" table="public.perfil">
+		<columns names="id_perfil" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="pagamento_id_pagamento_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="pagamento" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="50" y="1040"/>
+	<column name="id_pagamento" not-null="true" sequence="public.pagamento_id_pagamento_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_usuario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="valor" not-null="true">
+		<type name="numeric" length="8" precision="2"/>
+	</column>
+	<column name="data_pagamento" not-null="true">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="status" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<constraint name="pagamento_valor_check" type="ck-constr" table="public.pagamento">
+			<expression> <![CDATA[(valor > (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="pagamento_status_check" type="ck-constr" table="public.pagamento">
+			<expression> <![CDATA[((status)::text = ANY ((ARRAY['APROVADO'::character varying, 'PENDENTE'::character varying, 'CANCELADO'::character varying, 'ESTORNADO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pagamento_pkey" type="pk-constr" table="public.pagamento">
+		<columns names="id_pagamento" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="pagamento_cartao" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="500" y="1040"/>
+	<column name="id_pagamento" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="bandeira" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="ultimos_4_digitos" not-null="true">
+		<type name="character" length="4"/>
+	</column>
+	<column name="parcelas" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<constraint name="pagamento_cartao_ultimos_4_digitos_check" type="ck-constr" table="public.pagamento_cartao">
+			<expression> <![CDATA[(ultimos_4_digitos ~ '^[0-9]{4}$'::text)]]> </expression>
+	</constraint>
+	<constraint name="pagamento_cartao_parcelas_check" type="ck-constr" table="public.pagamento_cartao">
+			<expression> <![CDATA[(parcelas >= 1)]]> </expression>
+	</constraint>
+	<constraint name="pagamento_cartao_pkey" type="pk-constr" table="public.pagamento_cartao">
+		<columns names="id_pagamento" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="pagamento_pix" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="500" y="1380"/>
+	<column name="id_pagamento" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="chave_pix" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<column name="codigo_transacao" not-null="true">
+		<type name="character varying" length="64"/>
+	</column>
+	<constraint name="pagamento_pix_pkey" type="pk-constr" table="public.pagamento_pix">
+		<columns names="id_pagamento" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="pagamento_pix_codigo_transacao_key" type="uq-constr" table="public.pagamento_pix">
+		<columns names="codigo_transacao" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="conteudo_id_conteudo_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="conteudo" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1500" y="450"/>
+	<column name="id_conteudo" not-null="true" sequence="public.conteudo_id_conteudo_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="titulo" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<column name="ano_lancamento" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="classificacao_indicativa" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="idioma_original" not-null="true">
+		<type name="character varying" length="30"/>
+	</column>
+	<column name="sinopse" not-null="true">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="conteudo_ano_lancamento_check" type="ck-constr" table="public.conteudo">
+			<expression> <![CDATA[(ano_lancamento >= 1900)]]> </expression>
+	</constraint>
+	<constraint name="conteudo_classificacao_indicativa_check" type="ck-constr" table="public.conteudo">
+			<expression> <![CDATA[(classificacao_indicativa = ANY (ARRAY[0, 10, 12, 14, 16, 18]))]]> </expression>
+	</constraint>
+	<constraint name="conteudo_pkey" type="pk-constr" table="public.conteudo">
+		<columns names="id_conteudo" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="filme" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2000" y="350"/>
+	<column name="id_conteudo" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="duracao_minutos" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="orcamento" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<constraint name="filme_duracao_minutos_check" type="ck-constr" table="public.filme">
+			<expression> <![CDATA[(duracao_minutos > 0)]]> </expression>
+	</constraint>
+	<constraint name="filme_orcamento_check" type="ck-constr" table="public.filme">
+			<expression> <![CDATA[(orcamento >= (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="filme_pkey" type="pk-constr" table="public.filme">
+		<columns names="id_conteudo" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="serie" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2000" y="650"/>
+	<column name="id_conteudo" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="qtd_temporadas" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="em_andamento" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<constraint name="serie_qtd_temporadas_check" type="ck-constr" table="public.serie">
+			<expression> <![CDATA[(qtd_temporadas >= 1)]]> </expression>
+	</constraint>
+	<constraint name="serie_pkey" type="pk-constr" table="public.serie">
+		<columns names="id_conteudo" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="genero_id_genero_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="genero" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2000" y="950"/>
+	<column name="id_genero" not-null="true" sequence="public.genero_id_genero_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nome" not-null="true">
+		<type name="character varying" length="40"/>
+	</column>
+	<column name="descricao" not-null="true">
+		<type name="character varying" length="200"/>
+	</column>
+	<constraint name="genero_pkey" type="pk-constr" table="public.genero">
+		<columns names="id_genero" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="genero_nome_key" type="uq-constr" table="public.genero">
+		<columns names="nome" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="conteudo_genero" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1500" y="850"/>
+	<column name="id_conteudo" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_genero" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="conteudo_genero_pkey" type="pk-constr" table="public.conteudo_genero">
+		<columns names="id_conteudo,id_genero" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="artista_id_artista_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="artista" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1950" y="1370"/>
+	<column name="id_artista" not-null="true" sequence="public.artista_id_artista_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nome" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<column name="nacionalidade" not-null="true">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="data_nascimento" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<constraint name="artista_pkey" type="pk-constr" table="public.artista">
+		<columns names="id_artista" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="conteudo_artista" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1950" y="1120"/>
+	<column name="id_conteudo" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_artista" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="funcao" not-null="true">
+		<type name="character varying" length="30"/>
+	</column>
+	<column name="personagem">
+		<type name="character varying" length="80"/>
+	</column>
+	<constraint name="conteudo_artista_pkey" type="pk-constr" table="public.conteudo_artista">
+		<columns names="id_conteudo,id_artista,funcao" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="historico_reproducao_id_historico_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="historico_reproducao" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1000" y="750"/>
+	<column name="id_historico" not-null="true" sequence="public.historico_reproducao_id_historico_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_perfil" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_conteudo" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="data_hora_inicio" not-null="true">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="tempo_assistido_min" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="concluido" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="dispositivo" not-null="true">
+		<type name="character varying" length="30"/>
+	</column>
+	<constraint name="historico_reproducao_tempo_assistido_min_check" type="ck-constr" table="public.historico_reproducao">
+			<expression> <![CDATA[(tempo_assistido_min >= 0)]]> </expression>
+	</constraint>
+	<constraint name="historico_reproducao_pkey" type="pk-constr" table="public.historico_reproducao">
+		<columns names="id_historico" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="idx_usuario_plano" table="public.usuario"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_plano"/>
+		</idxelement>
+</index>
+
+<index name="idx_perfil_usuario" table="public.perfil"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_usuario"/>
+		</idxelement>
+</index>
+
+<index name="idx_pagamento_usuario" table="public.pagamento"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_usuario"/>
+		</idxelement>
+</index>
+
+<index name="idx_pagamento_data" table="public.pagamento"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="data_pagamento"/>
+		</idxelement>
+</index>
+
+<index name="idx_conteudo_genero_genero" table="public.conteudo_genero"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_genero"/>
+		</idxelement>
+</index>
+
+<index name="idx_conteudo_artista_art" table="public.conteudo_artista"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_artista"/>
+		</idxelement>
+</index>
+
+<index name="idx_historico_perfil" table="public.historico_reproducao"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_perfil"/>
+		</idxelement>
+</index>
+
+<index name="idx_historico_conteudo" table="public.historico_reproducao"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_conteudo"/>
+		</idxelement>
+</index>
+
+<index name="idx_historico_data" table="public.historico_reproducao"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="data_hora_inicio"/>
+		</idxelement>
+</index>
+
+<constraint name="fk_usuario_plano" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.plano" table="public.usuario">
+	<columns names="id_plano" ref-type="src-columns"/>
+	<columns names="id_plano" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_perfil_usuario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario" table="public.perfil">
+	<columns names="id_usuario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_pagamento_usuario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario" table="public.pagamento">
+	<columns names="id_usuario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_pagamento_cartao_pagamento" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.pagamento" table="public.pagamento_cartao">
+	<columns names="id_pagamento" ref-type="src-columns"/>
+	<columns names="id_pagamento" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_pagamento_pix_pagamento" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.pagamento" table="public.pagamento_pix">
+	<columns names="id_pagamento" ref-type="src-columns"/>
+	<columns names="id_pagamento" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_filme_conteudo" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.conteudo" table="public.filme">
+	<columns names="id_conteudo" ref-type="src-columns"/>
+	<columns names="id_conteudo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_serie_conteudo" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.conteudo" table="public.serie">
+	<columns names="id_conteudo" ref-type="src-columns"/>
+	<columns names="id_conteudo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_conteudo_genero_conteudo" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.conteudo" table="public.conteudo_genero">
+	<columns names="id_conteudo" ref-type="src-columns"/>
+	<columns names="id_conteudo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_conteudo_genero_genero" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.genero" table="public.conteudo_genero">
+	<columns names="id_genero" ref-type="src-columns"/>
+	<columns names="id_genero" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_conteudo_artista_conteudo" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.conteudo" table="public.conteudo_artista">
+	<columns names="id_conteudo" ref-type="src-columns"/>
+	<columns names="id_conteudo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_conteudo_artista_artista" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.artista" table="public.conteudo_artista">
+	<columns names="id_artista" ref-type="src-columns"/>
+	<columns names="id_artista" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_historico_perfil" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.perfil" table="public.historico_reproducao">
+	<columns names="id_perfil" ref-type="src-columns"/>
+	<columns names="id_perfil" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_historico_conteudo" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.conteudo" table="public.historico_reproducao">
+	<columns names="id_conteudo" ref-type="src-columns"/>
+	<columns names="id_conteudo" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_usuario_plano" type="relfk" layers="0"
+	 custom-color="#3f188d"
+	 src-table="public.usuario"
+	 dst-table="public.plano" reference-fk="fk_usuario_plano"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_perfil_usuario" type="relfk" layers="0"
+	 custom-color="#068378"
+	 src-table="public.perfil"
+	 dst-table="public.usuario" reference-fk="fk_perfil_usuario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_pagamento_usuario" type="relfk" layers="0"
+	 custom-color="#42df9a"
+	 src-table="public.pagamento"
+	 dst-table="public.usuario" reference-fk="fk_pagamento_usuario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_pagamento_cartao_pagamento" type="relfk" layers="0"
+	 custom-color="#522f43"
+	 src-table="public.pagamento_cartao"
+	 dst-table="public.pagamento" reference-fk="fk_pagamento_cartao_pagamento"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_pagamento_pix_pagamento" type="relfk" layers="0"
+	 custom-color="#7c7cbb"
+	 src-table="public.pagamento_pix"
+	 dst-table="public.pagamento" reference-fk="fk_pagamento_pix_pagamento"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_filme_conteudo" type="relfk" layers="0"
+	 custom-color="#6031ac"
+	 src-table="public.filme"
+	 dst-table="public.conteudo" reference-fk="fk_filme_conteudo"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_serie_conteudo" type="relfk" layers="0"
+	 custom-color="#e13ebf"
+	 src-table="public.serie"
+	 dst-table="public.conteudo" reference-fk="fk_serie_conteudo"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_conteudo_genero_conteudo" type="relfk" layers="0"
+	 custom-color="#902237"
+	 src-table="public.conteudo_genero"
+	 dst-table="public.conteudo" reference-fk="fk_conteudo_genero_conteudo"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_conteudo_genero_genero" type="relfk" layers="0"
+	 custom-color="#843409"
+	 src-table="public.conteudo_genero"
+	 dst-table="public.genero" reference-fk="fk_conteudo_genero_genero"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_conteudo_artista_conteudo" type="relfk" layers="0"
+	 custom-color="#777242"
+	 src-table="public.conteudo_artista"
+	 dst-table="public.conteudo" reference-fk="fk_conteudo_artista_conteudo"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_conteudo_artista_artista" type="relfk" layers="0"
+	 custom-color="#0463f3"
+	 src-table="public.conteudo_artista"
+	 dst-table="public.artista" reference-fk="fk_conteudo_artista_artista"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_historico_reproducao_perfil" type="relfk" layers="0"
+	 custom-color="#a68a70"
+	 src-table="public.historico_reproducao"
+	 dst-table="public.perfil" reference-fk="fk_historico_perfil"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_historico_reproducao_conteudo" type="relfk" layers="0"
+	 custom-color="#d9a0bb"
+	 src-table="public.historico_reproducao"
+	 dst-table="public.conteudo" reference-fk="fk_historico_conteudo"
+	 src-required="false" dst-required="true"/>
+
+</dbmodel>
