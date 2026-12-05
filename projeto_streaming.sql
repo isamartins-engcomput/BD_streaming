@@ -1,7 +1,7 @@
+-- Integrantes: Isadora Martins, Pedro Sperandio, Vitor Amâncio, Pablo Santos
 -- ============================================================================
 -- TRABALHO 2 DE BANCO DE DADOS 1
 -- Plataforma de Streaming de Filmes e Séries
--- Estudantes: Isadora Martins, Pedro Sperandio, Vitor Amâncio e Pablo Santos
 -- ============================================================================
 
 SET client_encoding = 'UTF8';
@@ -198,6 +198,13 @@ CREATE INDEX idx_historico_data         ON historico_reproducao (data_hora_inici
 -- 2. DML
 -- ============================================================================
 
+-- Semente fixa: a carga aleatória fica reproduzível em qualquer execução.
+DO $$
+BEGIN
+    PERFORM setseed(0.4242);
+END
+$$;
+
 -- 10 planos
 INSERT INTO plano (nome, valor_mensal, qualidade_maxima, limite_telas) VALUES
     ('Básico com Anúncios', 9.90,   '720p',  1),
@@ -212,9 +219,22 @@ INSERT INTO plano (nome, valor_mensal, qualidade_maxima, limite_telas) VALUES
     ('Mobile',              9.90,   '720p',  1);
 
 -- 1.500 usuários
+-- Distribuição ponderada: planos mais baratos têm mais assinantes;
+-- Premium/Família juntos representam 30% da base.
 INSERT INTO usuario (id_plano, nome, email, data_cadastro, pais)
 SELECT
-    ((i * 7) % 10) + 1,
+    CASE
+        WHEN i % 20 < 4  THEN 1
+        WHEN i % 20 < 7  THEN 2
+        WHEN i % 20 < 10 THEN 3
+        WHEN i % 20 < 12 THEN 4
+        WHEN i % 20 < 14 THEN 5
+        WHEN i % 20 < 15 THEN 6
+        WHEN i % 20 < 17 THEN 7
+        WHEN i % 20 < 18 THEN 8
+        WHEN i % 20 < 19 THEN 9
+        ELSE 10
+    END,
     (ARRAY['Ana','Bruno','Carla','Diego','Eduarda','Felipe','Gabriela','Henrique',
            'Isabela','João','Karina','Lucas','Mariana','Nicolas','Olívia','Pedro',
            'Quintina','Rafael','Sofia','Thiago','Ursula','Vitor','Wagner','Yasmin'])[1 + (i % 24)]
@@ -246,8 +266,8 @@ FROM generate_series(1, 2500) AS s(i);
 -- 3.000 pagamentos
 INSERT INTO pagamento (id_usuario, valor, data_pagamento, status)
 SELECT
-    ((i - 1) % 1500) + 1,
-    ROUND((9.90 + ((i * 37) % 90) * 5.35)::numeric, 2),
+    u.id_usuario,
+    ROUND((pl.valor_mensal * (1 - ((i % 3) * 0.05)))::numeric, 2),
     TIMESTAMP '2024-06-01 00:00:00'
         + ((i * 37) % 540) * INTERVAL '1 day'
         + ((i * 7) % 24) * INTERVAL '1 hour',
@@ -257,7 +277,11 @@ SELECT
         WHEN i % 11 = 0 THEN 'PENDENTE'
         ELSE 'APROVADO'
     END
-FROM generate_series(1, 3000) AS s(i);
+FROM generate_series(1, 3000) AS s(i)
+JOIN usuario AS u
+    ON u.id_usuario = ((i - 1) % 1500) + 1
+JOIN plano AS pl
+    ON pl.id_plano = u.id_plano;
 
 -- 1.800 pagamentos com cartão
 INSERT INTO pagamento_cartao (id_pagamento, bandeira, ultimos_4_digitos, parcelas)
@@ -282,15 +306,24 @@ SELECT
 FROM generate_series(1801, 3000) AS s(i);
 
 -- 1.200 conteúdos
+-- Os títulos são únicos: 40 prefixos x 30 substantivos = 1.200 combinações.
 INSERT INTO conteudo (titulo, ano_lancamento, classificacao_indicativa, idioma_original, sinopse)
 SELECT
     (ARRAY['O Último','A Sombra de','Além do','Código','Noite de',
-           'Destino','Entre','A Herança de','O Silêncio de','Vermelho'])[1 + (i % 10)]
+           'Destino','Entre','A Herança de','O Silêncio de','Vermelho',
+           'O Grande','A Lenda de','Depois do','Antes de','O Reino de',
+           'A Queda de','O Jogo de','A Cidade de','O Mistério de','A Promessa de',
+           'O Caminho de','A Era de','O Filho de','A Filha de','O Retorno de',
+           'A Fúria de','O Coração de','A Memória de','O Segredo de','A Vingança de',
+           'O Sonho de','A Última','O Primeiro','A Nova','O Velho',
+           'A Verdade de','O Preço de','A Força de','O Fim de','A Origem de'])[1 + ((i - 1) / 30)]
     || ' ' ||
     (ARRAY['Horizonte','Império','Fogo','Amanhã','Oceano',
-           'Segredo','Tempo','Cidade','Sonho','Abismo'])[1 + ((i * 3) % 10)]
-    || ' ' ||
-    (ARRAY['I','II','III','IV','V'])[1 + (i % 5)],
+           'Segredo','Tempo','Cidade','Sonho','Abismo',
+           'Silêncio','Tempestade','Deserto','Jardim','Labirinto',
+           'Espelho','Relógio','Coração','Sangue','Aço',
+           'Neblina','Relâmpago','Vulcão','Estrela','Lua',
+           'Sol','Inverno','Verão','Outono','Primavera'])[1 + ((i - 1) % 30)],
     1950 + ((i * 7) % 76),
     (ARRAY[0, 10, 12, 14, 16, 18])[1 + (i % 6)],
     (ARRAY['Português','Inglês','Espanhol','Francês','Japonês','Coreano','Alemão','Italiano'])[1 + (i % 8)],
@@ -337,23 +370,45 @@ INSERT INTO genero (nome, descricao) VALUES
     ('Musical',            'Produções que combinam narrativa e números musicais.');
 
 -- 2.400 pares conteúdo-gênero
+-- Array ponderado: Drama, Ação e Comédia aparecem mais vezes.
+-- Cada conteúdo recebe 2 gêneros diferentes; a PK composta evita repetição.
+WITH generos_pesos AS (
+    SELECT ARRAY[1,1,1,1, 2,2,2,2,2, 3,3,3,3, 4,4, 5,5, 6,6,
+                 7, 8, 9,9, 10,10, 11, 12, 13, 14, 15]::int[] AS ids
+),
+pares AS (
+    SELECT
+        c.id_conteudo,
+        g.ids[1 + ((c.id_conteudo * 7) % 30)] AS genero_1,
+        g.ids[1 + ((c.id_conteudo * 11 + 13) % 30)] AS genero_2
+    FROM conteudo AS c
+    CROSS JOIN generos_pesos AS g
+)
 INSERT INTO conteudo_genero (id_conteudo, id_genero)
 SELECT
-    c.id_conteudo,
-    ((c.id_conteudo + k * 5) % 15) + 1
-FROM conteudo AS c
-CROSS JOIN generate_series(0, 1) AS s(k);
+    p.id_conteudo,
+    p.genero_1
+FROM pares AS p
+UNION ALL
+SELECT
+    p.id_conteudo,
+    CASE
+        WHEN p.genero_2 = p.genero_1 THEN (p.genero_1 % 15) + 1
+        ELSE p.genero_2
+    END
+FROM pares AS p;
 
 -- 100 artistas
+-- Nomes únicos: 20 nomes x 20 sobrenomes, combinados em blocos de 5.
 INSERT INTO artista (nome, nacionalidade, data_nascimento)
 SELECT
     (ARRAY['Ana','Carlos','Beatriz','Daniel','Elena','Fernando','Giovana','Hugo',
            'Ingrid','Javier','Katia','Luis','Mônica','Nathan','Olga','Paulo',
-           'Renata','Sérgio','Tatiana','Ubiratan'])[1 + (i % 20)]
+           'Renata','Sérgio','Tatiana','Ubiratan'])[1 + ((i - 1) % 20)]
     || ' ' ||
     (ARRAY['Almeida','Barros','Castro','Duarte','Esteves','Ferreira','Garcia','Henriques',
            'Ibarra','Jimenez','Klein','Lopes','Macedo','Nogueira','Ortega','Pinto',
-           'Quaresma','Ramos','Siqueira','Teixeira'])[1 + ((i * 7) % 20)],
+           'Quaresma','Ramos','Siqueira','Teixeira'])[1 + (((i - 1) / 5) % 20)],
     (ARRAY['Brasil','Portugal','Argentina','México','Espanha',
            'Estados Unidos','França','Itália','Chile','Colômbia'])[1 + (i % 10)],
     DATE '1940-01-01' + ((i * 613) % 22000)
@@ -382,19 +437,50 @@ FROM conteudo AS c
 WHERE c.id_conteudo <= 600;
 
 -- 12.000 registros de histórico de reprodução
+-- Estratégia:
+--   * os 1.200 primeiros registros cobrem todos os conteúdos (1 por conteúdo);
+--   * 40% dos demais priorizam 240 conteúdos mais populares;
+--   * perfil, conclusão e dispositivo têm variação realista;
+--   * o dispositivo principal é definido pelo perfil, com 20% de variação.
+WITH base AS MATERIALIZED (
+    SELECT
+        i,
+        1 + floor(random() * 2500)::int AS id_perfil,
+        random() AS sorteio_conteudo,
+        random() AS sorteio_popular,
+        random() AS sorteio_conclusao
+    FROM generate_series(1, 12000) AS s(i)
+)
 INSERT INTO historico_reproducao
     (id_perfil, id_conteudo, data_hora_inicio, tempo_assistido_min, concluido, dispositivo)
 SELECT
-    ((i * 7 - 1) % 2500) + 1,
-    ((i * 13 - 1) % 1200) + 1,
+    pf.id_perfil,
+    CASE
+        WHEN b.i <= 1200 THEN b.i
+        WHEN b.sorteio_popular < 0.40 THEN 5 * (1 + floor(b.sorteio_conteudo * 240)::int)
+        ELSE 1 + floor(b.sorteio_conteudo * 1200)::int
+    END AS id_conteudo,
     TIMESTAMP '2025-01-01 00:00:00'
-        + ((i * 29) % 700) * INTERVAL '1 day'
-        + ((i * 13) % 24) * INTERVAL '1 hour'
-        + ((i * 7) % 60) * INTERVAL '1 minute',
-    15 + ((i * 37) % 166),
-    (i % 4 <> 0),
-    (ARRAY['Smart TV','Mobile','Web','Console','Tablet'])[1 + (i % 5)]
-FROM generate_series(1, 12000) AS s(i);
+        + ((b.i * 29) % 700) * INTERVAL '1 day'
+        + ((b.i * 13) % 24) * INTERVAL '1 hour'
+        + ((b.i * 7) % 60) * INTERVAL '1 minute',
+    CASE d.dispositivo
+        WHEN 'Smart TV' THEN 60 + ((b.i * 37) % 121)
+        WHEN 'Mobile'   THEN 15 + ((b.i * 23) % 76)
+        WHEN 'Web'      THEN 30 + ((b.i * 29) % 121)
+        WHEN 'Console'  THEN 45 + ((b.i * 31) % 136)
+        ELSE 20 + ((b.i * 19) % 101)
+    END AS tempo_assistido_min,
+    (b.sorteio_conclusao < 0.75) AS concluido,
+    d.dispositivo
+FROM base AS b
+JOIN perfil AS pf
+    ON pf.id_perfil = b.id_perfil
+CROSS JOIN LATERAL (
+    SELECT (ARRAY['Smart TV','Smart TV','Smart TV','Smart TV','Smart TV',
+                  'Mobile','Mobile','Mobile','Web','Web','Console','Tablet'])
+           [1 + (CASE WHEN b.i % 5 = 0 THEN (b.i % 12) ELSE (pf.id_perfil % 12) END)] AS dispositivo
+) AS d;
 
 COMMIT;
 
@@ -440,13 +526,14 @@ ORDER BY
 -- de maior valor, orientando campanhas de retenção desse público.
 
 -- Lógica: filtra planos com ILIKE, considera apenas histórico concluído e
--- agrupa por filme, aplicando HAVING para manter títulos com volume relevante.
+-- agrega os dois tipos de plano por filme, aplicando HAVING para manter
+-- títulos com volume relevante (evita repetir o mesmo filme por plano).
 -- ----------------------------------------------------------------------------
 SELECT
     f.id_conteudo                            AS id_filme,
     c.titulo                                 AS titulo_filme,
-    p.nome                                   AS nome_plano,
     COUNT(h.id_historico)                    AS total_conclusoes,
+    COUNT(DISTINCT pf.id_perfil)             AS perfis_distintos,
     ROUND(AVG(h.tempo_assistido_min), 2)     AS media_minutos_assistidos,
     ROUND(AVG(f.duracao_minutos), 2)         AS media_duracao_filme
 FROM plano AS p
@@ -465,8 +552,7 @@ WHERE
     AND (p.nome ILIKE '%Premium%' OR p.nome ILIKE '%Família%')
 GROUP BY
     f.id_conteudo,
-    c.titulo,
-    p.nome
+    c.titulo
 HAVING
     COUNT(h.id_historico) >= 5
 ORDER BY
