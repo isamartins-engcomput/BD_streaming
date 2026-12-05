@@ -32,11 +32,8 @@ O objetivo é permitir consultas de negócio como:
 |---|---|
 | `projeto_streaming.sql` | Script único com DDL, DML e as 5 consultas finais |
 | `projeto_streaming.dbm` | Modelo do pgModeler com 14 tabelas, chaves e relacionamentos |
-| `diagrama_relacional.png` | Diagrama em alta resolução com fundo branco |
-| `diagrama_relacional_fundo_preto.png` | Versão do diagrama com fundo preto, para slides/vídeo |
-| `GUIA_APRESENTACAO.md` | Roteiro de estudo e divisão da apresentação |
-| `consultas_didaticas.sql` | Versões intermediárias das consultas para demonstrar o raciocínio |
-| `testar.sh` | Sobe o PostgreSQL 16 em Docker, executa o SQL e mostra as consultas |
+| `modeloRelacional.png` | Versão do diagrama com fundo preto, para slides/vídeo |
+| `modeloRelacional.html` | Versão do diagrama interativo, para slides/vídeo |
 
 ---
 
@@ -112,47 +109,6 @@ Requisitos atendidos:
 
 ## 5. Como executar
 
-Pré-requisito: PostgreSQL 16 ou superior.
-
-### Opção rápida com Docker
-
-Na pasta do projeto:
-
-```bash
-chmod +x testar.sh   # só se necessário
-./testar.sh
-```
-
-O script:
-
-- sobe um container PostgreSQL 16 na porta `55433`;
-- executa o `projeto_streaming.sql`;
-- mostra a contagem das 14 tabelas;
-- executa e exibe as 5 consultas finais;
-- deixa o banco rodando para você testar no `psql`.
-
-O script pede a senha do `sudo` caso o usuário não tenha acesso direto ao Docker.
-
-Para abrir o banco depois:
-
-```bash
-PGPASSWORD=postgres psql -h 127.0.0.1 -p 55433 -U postgres -d streaming_db
-```
-
-Para remover o container:
-
-```bash
-./testar.sh --clean
-```
-
-Se a porta `55433` estiver ocupada:
-
-```bash
-PGPORT=55434 ./testar.sh
-```
-
-### Execução manual
-
 ```bash
 # criar o banco
 createdb streaming_db
@@ -194,14 +150,6 @@ Todas usam alias de tabelas e colunas, pelo menos quatro tabelas com `JOIN` e `O
 
 ## 7. Validação
 
-O script foi executado com:
-
-```bash
-psql -v ON_ERROR_STOP=1 -f projeto_streaming.sql
-```
-
-Resultado: **exit code 0, sem erros**, em PostgreSQL 16.16.
-
 As 5 consultas retornaram linhas:
 
 | Consulta | Linhas |
@@ -235,7 +183,7 @@ O arquivo `projeto_streaming.dbm` contém:
 - índices;
 - 13 relacionamentos.
 
-O modelo foi gerado por engenharia reversa a partir do PostgreSQL 16 e validado no pgModeler 1.2.3 e no pgModeler 2.0. O diagrama `diagrama_relacional.png` foi exportado do `.dbm` em alta resolução.
+O modelo foi gerado por engenharia reversa a partir do PostgreSQL 16 e validado no pgModeler 1.2.3 e no pgModeler 2.0. O diagrama `modeloRelacional.png` foi exportado do `.dbm` em alta resolução.
 
 ---
 
@@ -250,15 +198,3 @@ O modelo foi gerado por engenharia reversa a partir do PostgreSQL 16 e validado 
 - **Dados sintéticos:** servem para demonstrar o modelo e as consultas, não representam uma base real.
 
 ---
-
-## 10. Apresentação
-
-O roteiro completo está em `GUIA_APRESENTACAO.md`, com:
-
-- explicação do modelo e das escolhas de projeto;
-- divisão do vídeo de 25–30 minutos entre os integrantes;
-- perguntas prováveis do professor;
-- comandos para demonstrar o script no `psql`;
-- checklist de entrega.
-
-O vídeo de apresentação é entregue separadamente, conforme o enunciado.
