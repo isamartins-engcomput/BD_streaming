@@ -522,7 +522,7 @@ ORDER BY
 -- ----------------------------------------------------------------------------
 -- CONSULTA 2: Filmes mais concluídos por assinantes Premium ou Família
 
--- Objetivo: medir quais filmes têm maior taxa de conclusão entre os planos
+-- Objetivo: medir quais filmes têm maior volume de conclusões entre os planos
 -- de maior valor, orientando campanhas de retenção desse público.
 
 -- Lógica: filtra planos com ILIKE, considera apenas histórico concluído e
